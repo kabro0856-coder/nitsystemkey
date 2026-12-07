@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIT SYSTEM Key - Dashboard</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <style>
+        :root {
+            --bg-dark: #07080a;
+            --panel-bg: #0c0e12;
+            --card-bg: #111318;
+            --surface-2: #161920;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --accent-blue: #249eff;
+            --accent-green: #26de80;
+            --accent-red: #ff3448;
+            --accent-orange: #ff8824;
+            --text-main: #f3f5f8;
+            --text-muted: #8f96a3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background-color: var(--bg-dark);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fireRotate {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes btnPulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(36, 158, 255, 0.22); }
+            50% { box-shadow: 0 0 16px rgba(176, 82, 255, 0.36), 0 0 8px rgba(38, 222, 128, 0.22); }
+        }
+
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translateX(36px) scale(0.94); }
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes toastOut {
+            0% { opacity: 1; transform: translateX(0) scale(1); }
+            100% { opacity: 0; transform: translateX(36px) scale(0.94); }
+        }
+
+        .fire-box {
+            position: relative;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .fire-box::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: 13px;
+            padding: 1px;
+            background: linear-gradient(120deg, #249eff, #b052ff, #ff38b2, #26de80, #ff8824, #249eff);
+            background-size: 300% 300%;
+            animation: fireRotate 4s linear infinite;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0.45;
+        }
+
+        .fire-btn {
+            position: relative;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 15px;
+            font-weight: 700;
+            font-size: 13px;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            animation: btnPulse 3s infinite ease-in-out;
+        }
+
+        .fire-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            filter: brightness(1.12);
+            box-shadow: 0 6px 18px rgba(36, 158, 255, 0.38);
+        }
+
+        .fire-btn:active {
+            transform: translateY(0) scale(0.96);
+        }
+
+        .btn-blue { background: linear-gradient(135deg, #1b84e6, #249eff); }
+        .btn-green { background: linear-gradient(135deg, #16a860, #26de80); color: #05120b; }
+        .btn-orange { background: linear-gradient(135deg, #e06d12, #ff8824); color: #120900; }
+        .btn-red { background: linear-gradient(135deg, #d91e34, #ff3448); }
+        .btn-purple { background: linear-gradient(135deg, #7c3aed, #b052ff); }
+        .btn-dark { background: var(--surface-2); border: 1px solid rgba(255, 255, 255, 0.12); color: #e8efff; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+        .ico {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            pointer-events: none;
+        }
+
+        .toast-msg {
+            pointer-events: auto;
+            background: #141820;
+            border: 1px solid rgba(36, 158, 255, 0.45);
+            border-left: 4px solid var(--accent-green);
+            color: #f4f7ff;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+            animation: toastIn 0.25s ease forwards;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .toast-msg.warn { border-left-color: var(--accent-orange); }
+        .toast-msg.err  { border-left-color: var(--accent-red); }
+        .toast-msg.closing { animation: toastOut 0.22s ease forwards; }
+
+        .auth-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+            padding: 32px 28px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .auth-logo {
+            width: 66px; height: 66px; border-radius: 14px; object-fit: cover;
+            margin: 0 auto 12px; display: block; border: 1.5px solid var(--accent-blue);
+        }
+
+        .auth-title {
+            font-size: 26px; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 6px;
+            color: #ffffff;
+        }
+
+        .auth-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+        .auth-sub a { color: var(--accent-blue); font-weight: 700; cursor: pointer; text-decoration: none; }
+
+        .input-group { text-align: left; margin-bottom: 14px; }
+        .input-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+
+        .auth-input, .dash-input, .dash-select, .code-area {
+            width: 100%; padding: 10px 13px; border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #090b0e; color: var(--text-main);
+            font-size: 13.5px; outline: none;
+        }
+        .auth-input:focus, .dash-input:focus, .dash-select:focus { border-color: var(--accent-blue); }
+        .code-area { font-family: Consolas, monospace; font-size: 12px; line-height: 1.5; min-height: 210px; resize: vertical; }
+
+        .divider { display: flex; align-items: center; margin: 18px 0 14px; color: var(--text-muted); font-size: 12px; }
+        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.08); }
+        .divider span { padding: 0 12px; }
+
+        .social-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .social-btn {
+            height: 46px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #0d0f14; color: #fff;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            animation: btnPulse 3.5s infinite ease-in-out;
+        }
+        .social-btn:hover { transform: translateY(-2px) scale(1.05); border-color: var(--accent-blue); }
+        .social-btn:active { transform: scale(0.95); }
+        .social-btn svg { width: 21px; height: 21px; }
+
+        .app-shell { flex: 1; display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 245px; flex-shrink: 0; background: var(--panel-bg);
+            border-right: 1px solid var(--border-subtle);
+            padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;
+        }
+        .side-brand { display: flex; align-items: center; gap: 10px; padding: 10px; margin-bottom: 8px; }
+        .side-brand img { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; border: 1px solid var(--accent-blue); }
+        .side-brand .b-title { font-weight: 800; font-size: 14px; }
+        .side-brand .b-sub { font-size: 11px; color: var(--accent-green); word-break: break-all; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+            border-radius: 9px; font-size: 13px; font-weight: 600;
+            color: var(--text-muted); cursor: pointer; transition: all 0.18s ease;
+        }
+        .nav-item:hover { color: #fff; background: rgba(255, 255, 255, 0.05); transform: translateX(3px); }
+        .nav-item.active {
+            color: #fff;
+            background: rgba(36, 158, 255, 0.14);
+            border: 1px solid rgba(36, 158, 255, 0.35);
+        }
+        .side-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .main-content { flex: 1; padding: 20px 24px; max-width: 1440px; width: 100%; }
+
+        .top-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 14px; padding: 14px 20px; margin-bottom: 18px;
+        }
+
+        .user-chip {
+            display: flex; align-items: center; gap: 10px;
+            background: var(--surface-2); border: 1px solid var(--border-subtle);
+            padding: 6px 12px; border-radius: 10px;
+        }
+        .user-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--accent-blue); color: #fff; font-weight: 800;
+            display: flex; align-items: center; justify-content: center; font-size: 13px;
+        }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px; margin-bottom: 18px;
+        }
+        .stat-card { padding: 15px 18px; }
+        .stat-card .s-val { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+        .stat-card .s-label { font-size: 12px; color: var(--text-muted); }
+
+        .two-col {
+            display: grid; grid-template-columns: 1.05fr 1.25fr;
+            gap: 18px; margin-bottom: 18px;
+        }
+        @media (max-width: 980px) { .two-col { grid-template-columns: 1fr; } }
+
+        .section-card { padding: 18px 20px; margin-bottom: 18px; }
+        .section-card h3 { display: flex; align-items: center; gap: 8px; font-size: 15.5px; margin-bottom: 6px; color: #ffffff; }
+        .section-sub { font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; }
+
+        .cred-row {
+            background: #0c0e13;
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 10px 13px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .cred-row .c-lbl { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 3px; }
+        .cred-row .c-val { font-family: Consolas, monospace; font-size: 13px; color: #ffffff; font-weight: 700; word-break: break-all; }
+
+        .app-box-card {
+            background: #0c0e13;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 12px;
+        }
+        .app-box-card.selected { border-color: var(--accent-green); }
+        .app-actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; align-items: center; }
+
+        .table-wrap { overflow-x: auto; margin-top: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border-subtle); font-size: 13px; }
+        th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; }
+
+        .key-pill {
+            font-family: Consolas, monospace; font-weight: 700; color: #6bc0ff;
+            background: rgba(36, 158, 255, 0.12); padding: 4px 8px; border-radius: 7px;
+            border: 1px dashed rgba(107, 192, 255, 0.45); cursor: pointer; display: inline-block;
+        }
+
+        .badge { padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; }
+        .b-active { background: rgba(38, 222, 128, 0.16); color: var(--accent-green); border: 1px solid rgba(38, 222, 128, 0.35); }
+        .b-pending { background: rgba(255, 136, 36, 0.18); color: var(--accent-orange); border: 1px solid rgba(255, 136, 36, 0.4); }
+        .b-off { background: rgba(255, 52, 72, 0.16); color: var(--accent-red); border: 1px solid rgba(255, 52, 72, 0.35); }
+
+        .site-footer {
+            background: #090b0e;
+            border-top: 1px solid var(--border-subtle);
+            padding: 16px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+        .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; cursor: pointer; transition: color 0.18s ease; }
+        .footer-links a:hover { color: #ffffff; }
+
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center;
+            z-index: 9999; padding: 16px;
+        }
+        .modal-card { width: 100%; max-width: 430px; padding: 26px; text-align: center; }
+
+        .hidden { display: none !important; }
+        @media (max-width: 820px) {
+            .app-shell { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-subtle); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- 1. LOGIN SCREEN -->
+<div id="auth-screen" class="auth-wrapper">
+    <div class="auth-card fire-box">
+        <img src="logo.png" alt="NIT INJECT DLL Logo" class="auth-logo" onerror="this.style.display='none'">
+        <div class="auth-title">NIT INJECT DLL</div>
+        <div class="auth-sub" id="auth-mode-text">
+            Don't have an account yet? <a onclick="toggleAuthMode()">Sign up</a>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+            <div class="input-group">
+                <label>Username / Email</label>
+                <input type="text" id="auth-user" class="auth-input" placeholder="Enter your username or email">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="auth-pass" class="auth-input" placeholder="••••••••">
+            </div>
+            <button type="submit" id="auth-submit-btn" class="fire-btn btn-blue" style="width:100%;padding:12px;font-size:15px;justify-content:center;">
+                Login
+            </button>
+        </form>
+
+        <div class="divider"><span>or</span></div>
+
+        <div class="social-grid">
+            <button type="button" class="social-btn" title="Login with Discord" onclick="socialLogin('Discord')">
+                <svg viewBox="0 0 24 24" fill="#5865F2"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+            </button>
+            <button type="button" class="social-btn" title="Login with Apple ID" onclick="socialLogin('Apple ID')">
+                <svg viewBox="0 0 24 24" fill="#FFFFFF"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
+            </button>
+            <button type="button" class="social-btn" title="Login with Google" onclick="socialLogin('Google')">
+                <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+            </button>
+            <button type="button" class="social-btn" title="Login with Telegram" onclick="socialLogin('Telegram')">
+                <svg viewBox="0 0 24 24" fill="#26A5E4"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161l-1.97 9.289c-.146.658-.537.818-1.084.508l-3-2.211-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.836.945z"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 2. DASHBOARD SHELL -->
+<div id="dashboard-screen" class="app-shell hidden">
+    <aside class="sidebar">
+        <div class="side-brand fire-box">
+            <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+            <div>
+                <div class="b-title">NIT INJECT DLL</div>
+                <div class="b-sub" id="side-email">Account</div>
+            </div>
+        </div>
+
+        <div class="nav-item active" onclick="switchSection('apps', this)">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Manage Apps</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('licenses', this)">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <span>Licenses</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('users', this)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Users</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('tokens', this)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Tokens</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('subscriptions', this)">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Subscriptions</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('webhooks', this)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Webhooks</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('settings', this)">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+        </div>
+        <div class="nav-item" onclick="switchSection('api-hub', this)">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Get API</span>
+        </div>
+
+        <div class="side-footer">
+            <button class="fire-btn btn-red" style="width:100%;justify-content:center;" onclick="logout()">Logout</button>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <main class="main-content">
+            <div class="top-bar fire-box">
+                <div>
+                    <h2 id="page-title">Manage Applications</h2>
+                    <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
+                        Current Application: <strong id="top-app-name" style="color:#fff;">-</strong> &bull;
+                        Access: <strong id="access-status-text" style="color:var(--accent-green);">Free / Unlimited</strong>
+                    </p>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div class="user-chip">
+                        <div class="user-avatar" id="user-avatar-letter">U</div>
+                        <div>
+                            <div style="font-size:12.5px;font-weight:700;color:#fff;" id="header-gmail">-</div>
+                            <div style="font-size:10.5px;color:var(--accent-green);" id="header-role">Active Account</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card fire-box">
+                    <div class="s-val" id="stat-apps">0</div>
+                    <div class="s-label">Total Apps</div>
+                </div>
+                <div class="stat-card fire-box">
+                    <div class="s-val" style="color:var(--accent-green);" id="stat-active-apps">0</div>
+                    <div class="s-label">Active Apps</div>
+                </div>
+                <div class="stat-card fire-box">
+                    <div class="s-val" style="color:var(--accent-orange);" id="stat-paused-apps">0</div>
+                    <div class="s-label">Paused Apps</div>
+                </div>
+                <div class="stat-card fire-box">
+                    <div class="s-val" style="color:var(--accent-green);" id="stat-keys">0</div>
+                    <div class="s-label">Total Keys</div>
+                </div>
+                <div class="stat-card fire-box">
+                    <div class="s-val" style="color:#6bc0ff;" id="stat-users">0</div>
+                    <div class="s-label">Registered Users</div>
+                </div>
+                <div class="stat-card fire-box">
+                    <div class="s-val" style="color:var(--accent-green);">FREE</div>
+                    <div class="s-label">No Payment</div>
+                </div>
+            </div>
+
+            <!-- 1. MANAGE APPS -->
+            <div id="sec-apps">
+                <div class="two-col">
+                    <div class="section-card fire-box" style="margin-bottom:0;">
+                        <h3>
+                            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span>Application Credentials</span>
+                        </h3>
+                        <div class="section-sub">Simply replace the placeholder code in the example with these</div>
+
+                        <div class="cred-row">
+                            <div>
+                                <div class="c-lbl">APPLICATION NAME</div>
+                                <div class="c-val" id="cred-app-name">Not Selected</div>
+                            </div>
+                            <button class="fire-btn btn-dark btn-sm" onclick="copyTextById('cred-app-name')">Copy</button>
+                        </div>
+
+                        <div class="cred-row">
+                            <div>
+                                <div class="c-lbl">ACCOUNT OWNER ID</div>
+                                <div class="c-val" id="cred-owner-id">-</div>
+                            </div>
+                            <button class="fire-btn btn-dark btn-sm" onclick="copyTextById('cred-owner-id')">Copy</button>
+                        </div>
+
+                        <div class="cred-row">
+                            <div>
+                                <div class="c-lbl">APPLICATION SECRET</div>
+                                <div class="c-val" id="cred-app-secret">-</div>
+                            </div>
+                            <button class="fire-btn btn-dark btn-sm" onclick="copyTextById('cred-app-secret')">Copy</button>
+                        </div>
+
+                        <div class="cred-row">
+                            <div>
+                                <div class="c-lbl">APPLICATION VERSION</div>
+                                <div class="c-val" id="cred-app-ver">-</div>
+                            </div>
+                            <button class="fire-btn btn-dark btn-sm" onclick="copyTextById('cred-app-ver')">Copy</button>
+                        </div>
+
+                        <button class="fire-btn btn-orange" style="margin-top:6px;" onclick="refreshSelectedAppSecret()">
+                            Refresh Application Secret
+                        </button>
+                    </div>
+
+                    <div class="section-card fire-box" style="margin-bottom:0;">
+                        <h3>
+                            <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                            <span>My Applications</span>
+                        </h3>
+                        <div class="section-sub">Create & Manage Applications — Free (No Payment)</div>
+
+                        <div class="form-grid" style="margin-bottom:12px;">
+                            <input type="text" id="app-name-input" class="dash-input" placeholder="Application Name (e.g. NITBYPASS)">
+                            <input type="text" id="app-ver-input" class="dash-input" value="1.0" placeholder="Version (e.g. 1.0)">
+                            <button class="fire-btn btn-blue" style="justify-content:center;" onclick="createAppDirect()">
+                                + Create Application
+                            </button>
+                        </div>
+
+                        <div id="my-apps-list">
+                            <p style="color:var(--text-muted);font-size:13px;">Loading your applications...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. LICENSES -->
+            <div id="sec-licenses" class="hidden">
+                <div class="section-card fire-box">
+                    <h3>
+                        <svg class="ico" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                        <span>Generate License Key (App: <span id="lic-selected-app">None</span>)</span>
+                    </h3>
+                    <div class="form-grid">
+                        <input type="text" id="new-key-code" class="dash-input" placeholder="Custom Key (Optional - Auto if empty)">
+                        <input type="text" id="new-key-note" class="dash-input" placeholder="Customer / Note">
+                        <select id="new-key-days" class="dash-select">
+                            <option value="1">1 Day</option>
+                            <option value="7">7 Days</option>
+                            <option value="30" selected>30 Days (1 Month)</option>
+                            <option value="365">365 Days</option>
+                            <option value="0">Lifetime</option>
+                        </select>
+                        <button class="fire-btn btn-blue" style="justify-content:center;" onclick="createLicenseKey()">+ Create Key</button>
+                    </div>
+                </div>
+
+                <div class="section-card fire-box">
+                    <h3><span>My License Keys</span></h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Key</th>
+                                    <th>App</th>
+                                    <th>Note</th>
+                                    <th>Status</th>
+                                    <th>Expires</th>
+                                    <th>HWID</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my-keys-tbody">
+                                <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No keys yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. USERS -->
+            <div id="sec-users" class="hidden">
+                <div class="section-card fire-box">
+                    <h3><span>Create / Register App User</span></h3>
+                    <div class="form-grid">
+                        <input type="text" id="new-user-name" class="dash-input" placeholder="Username">
+                        <input type="text" id="new-user-hwid" class="dash-input" placeholder="HWID (Optional)">
+                        <select id="new-user-sub" class="dash-select">
+                            <option value="Default (30d)">Default (30d)</option>
+                            <option value="VIP">VIP</option>
+                            <option value="Lifetime">Lifetime</option>
+                        </select>
+                        <button class="fire-btn btn-green" style="justify-content:center;" onclick="addAppUser()">+ Add User</button>
+                    </div>
+                </div>
+
+                <div class="section-card fire-box">
+                    <h3><span>Application Users</span></h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Username</th><th>Subscription</th><th>HWID</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="users-tbody">
+                                <tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No users yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. TOKENS -->
+            <div id="sec-tokens" class="hidden">
+                <div class="section-card fire-box">
+                    <h3><span>Generate Access Token</span></h3>
+                    <div class="form-grid">
+                        <input type="text" id="token-label" class="dash-input" placeholder="Token Label (e.g. Loader Token)">
+                        <select id="token-days" class="dash-select">
+                            <option value="1">1 Day</option>
+                            <option value="7">7 Days</option>
+                            <option value="30" selected>30 Days</option>
+                        </select>
+                        <button class="fire-btn btn-purple" style="justify-content:center;" onclick="createAccessToken()">+ Generate Token</button>
+                    </div>
+                    <div class="table-wrap" style="margin-top:14px;">
+                        <table>
+                            <thead><tr><th>Token</th><th>Label</th><th>Expires</th><th>Action</th></tr></thead>
+                            <tbody id="tokens-tbody">
+                                <tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No tokens created</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. SUBSCRIPTIONS -->
+            <div id="sec-subscriptions" class="hidden">
+                <div class="section-card fire-box">
+                    <h3><span>Subscription Status</span></h3>
+                    <p class="section-sub">មុខងារបង្កើត App, បង្កើត Key និងយក API ត្រូវបានដោះលែងដោយឥតគិតថ្លៃទាំងស្រុង។</p>
+                    <div class="form-grid">
+                        <div class="cred-row" style="margin:0;">
+                            <div>
+                                <div class="c-lbl">CURRENT ACCOUNT PLAN</div>
+                                <div class="c-val">Free / Unlimited Access</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. WEBHOOKS -->
+            <div id="sec-webhooks" class="hidden">
+                <div class="section-card fire-box">
+                    <h3><span>Webhook Configuration</span></h3>
+                    <div class="form-grid">
+                        <input type="text" id="webhook-name" class="dash-input" placeholder="Webhook Name">
+                        <input type="text" id="webhook-url" class="dash-input" placeholder="https://discord.com/api/webhooks/...">
+                        <button class="fire-btn btn-blue" style="justify-content:center;" onclick="saveWebhook()">Save Webhook</button>
+                    </div>
+                    <div class="table-wrap" style="margin-top:14px;">
+                        <table>
+                            <thead><tr><th>Name</th><th>URL</th><th>Action</th></tr></thead>
+                            <tbody id="webhooks-tbody">
+                                <tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No webhooks saved</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. SETTINGS -->
+            <div id="sec-settings" class="hidden">
+                <div class="section-card fire-box">
+                    <h3><span>Application Security & Protection Settings</span></h3>
+                    <div class="form-grid" style="margin-bottom:14px;">
+                        <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                            <input type="checkbox" id="set-hwid-lock" checked> HWID Lock Enabled
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                            <input type="checkbox" id="set-version-check" checked> Version Check Enabled
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+                            <input type="checkbox" id="set-anti-debug" checked> Anti-Debug / Tamper Guard
+                        </label>
+                    </div>
+                    <button class="fire-btn btn-green" onclick="saveAppSettings()">Save Settings</button>
+                </div>
+            </div>
+
+            <!-- 8. GET API -->
+            <div id="sec-api-hub" class="hidden">
+                <div class="section-card fire-box">
+                    <h3>
+                        <svg class="ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        <span>NIT INJECT DLL API (Copy & Use in Your App)</span>
+                    </h3>
+                    <p style="color:var(--text-muted);font-size:13px;margin-bottom:12px;">
+                        ចម្លង API Endpoint និងកូដទៅប្រើក្នុងកម្មវិធីរបស់អ្នកបានដោយសេរី (មិនត្រូវការបង់ប្រាក់)។
+                    </p>
+
+                    <div id="api-unlocked-panel">
+                        <div class="cred-row">
+                            <div>
+                                <div class="c-lbl">API VERIFY ENDPOINT (GET / PATCH)</div>
+                                <div class="c-val" id="api-endpoint-url">https://firestore.googleapis.com/v1/projects/nit-key-system/databases/(default)/documents/keys/{LICENSE_KEY}</div>
+                            </div>
+                            <button class="fire-btn btn-blue btn-sm" onclick="copyTextById('api-endpoint-url')">Copy URL</button>
+                        </div>
+
+                        <textarea id="api-usage-code" class="code-area" readonly></textarea>
+                        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+                            <button class="fire-btn btn-green" onclick="copyTextById('api-usage-code')">Copy API Code</button>
+                            <button class="fire-btn btn-blue" onclick="downloadApiHeader()">Download nit_inject_dll_api.hpp</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div>Copyright &copy; 2020 - 2026 NIT INJECT DLL LLC. All Rights Reserved.</div>
+            <div class="footer-links">
+                <a onclick="openInfoModal('Terms and Conditions', 'By using NIT INJECT DLL, you agree to use license generation and HWID features responsibly.')">Terms and Conditions</a>
+                <a onclick="openInfoModal('Privacy', 'NIT INJECT DLL stores application credentials and license keys for your account management.')">Privacy</a>
+                <a onclick="openInfoModal('Examples', 'Use NIT INJECT DLL API endpoints to verify license keys, bind HWID, and validate application version.')">Examples</a>
+                <a onclick="openInfoModal('Docs', '1. Create an Application. 2. Generate license keys in Licenses tab. 3. Copy API code from Get API tab.')">Docs</a>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- INFO MODAL -->
+<div id="info-modal" class="modal-backdrop hidden">
+    <div class="modal-card fire-box" style="text-align:left;">
+        <h3 id="info-modal-title" style="color:#fff;margin-bottom:10px;">Information</h3>
+        <p id="info-modal-body" style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:16px;"></p>
+        <button class="fire-btn btn-blue" onclick="document.getElementById('info-modal').classList.add('hidden')">Close</button>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+        getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+        getAuth, signInWithPopup, GoogleAuthProvider, OAuthProvider
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyADdqcsm9M26Xb8YVtXqDoTVAb-fr8RlI8",
+        authDomain: "nit-key-system.firebaseapp.com",
+        projectId: "nit-key-system",
+        storageBucket: "nit-key-system.firebasestorage.app",
+        messagingSenderId: "295346749101",
+        appId: "1:295346749101:web:cde97fd441a68403395024",
+        measurementId: "G-21P99FCBMV"
+    };
+
+    let app = null, db = null, auth = null;
+    try {
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+    } catch (e) {
+        console.error("Firebase init error:", e);
+    }
+
+    window.showToast = function(msg, type = "ok") {
+        const box = document.getElementById("toast-container");
+        if (!box) return;
+        const el = document.createElement("div");
+        el.className = "toast-msg" + (type === "warn" ? " warn" : type === "err" ? " err" : "");
+        const icon = type === "err" ? "✕" : type === "warn" ? "!" : "✓";
+        el.innerHTML = `<span style="font-weight:900;">${icon}</span><span>${msg}</span>`;
+        box.appendChild(el);
+        setTimeout(() => {
+            el.classList.add("closing");
+            setTimeout(() => el.remove(), 240);
+        }, 2800);
+    };
+
+    window.openInfoModal = function(title, body) {
+        document.getElementById("info-modal-title").innerText = title;
+        document.getElementById("info-modal-body").innerText = body;
+        document.getElementById("info-modal").classList.remove("hidden");
+    };
+
+    let isSignUpMode = false;
+    let currentAccount = null;
+    let myApps = [];
+    let selectedApp = null;
+    let myKeys = [];
+    let appUsers = [];
+    let appTokens = [];
+    let appWebhooks = [];
+
+    function makeUserId(raw) {
+        try {
+            return "usr_" + btoa(unescape(encodeURIComponent(raw.toLowerCase().trim()))).replace(/[^a-zA-Z0-9]/g, "").substring(0, 20);
+        } catch (_) {
+            return "usr_" + raw.toLowerCase().trim().replace(/[^a-zA-Z0-9]/g, "").substring(0, 20);
+        }
+    }
+
+    window.copyTextById = function(elId) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const text = (el.value !== undefined && el.tagName === "TEXTAREA") ? el.value : el.innerText;
+        navigator.clipboard?.writeText(text);
+        showToast("បានចម្លងរួចរាល់ (Copied)!", "ok");
+    };
+
+    function refreshApiHub() {
+        const appName = selectedApp ? selectedApp.name : "YOUR_APP_NAME";
+        const ownerId = currentAccount ? currentAccount.uid : "YOUR_OWNER_ID";
+        const secret  = selectedApp ? selectedApp.secret : "YOUR_APP_SECRET";
+        const ver     = selectedApp ? selectedApp.version : "1.0";
+
+        const code = `// NIT INJECT DLL API (Copy & Use in Your Application)
+#pragma once
+#include <string>
+
+namespace NitInjectAPI {
+    constexpr const char* PROJECT_ID = "nit-key-system";
+    constexpr const char* APP_NAME   = "${appName}";
+    constexpr const char* OWNER_ID   = "${ownerId}";
+    constexpr const char* APP_SECRET = "${secret}";
+    constexpr const char* APP_VER    = "${ver}";
+    constexpr const char* BASE_URL   = "https://firestore.googleapis.com/v1/projects/nit-key-system/databases/(default)/documents/keys/";
+
+    inline std::string getKeyEndpoint(const std::string& licenseKey) {
+        return std::string(BASE_URL) + licenseKey;
+    }
+}`;
+        const box = document.getElementById("api-usage-code");
+        if (box) box.value = code;
+    }
+
+    window.downloadApiHeader = function() {
+        const content = document.getElementById("api-usage-code")?.value || "";
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "nit_inject_dll_api.hpp";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("បានទាញយក nit_inject_dll_api.hpp រួចរាល់!", "ok");
+    };
+
+    window.toggleAuthMode = function() {
+        isSignUpMode = !isSignUpMode;
+        document.getElementById("auth-mode-text").innerHTML = isSignUpMode
+            ? `Already have an account? <a onclick="toggleAuthMode()">Login</a>`
+            : `Don't have an account yet? <a onclick="toggleAuthMode()">Sign up</a>`;
+        document.getElementById("auth-submit-btn").innerText = isSignUpMode ? "Sign up" : "Login";
+    };
+
+    window.handleAuthSubmit = function(e) {
+        e.preventDefault();
+        const user = document.getElementById("auth-user").value.trim();
+        const pass = document.getElementById("auth-pass").value;
+        if (!user || !pass) {
+            showToast("សូមបញ្ចូល Username/Email និង Password!", "warn");
+            return;
+        }
+        const localUsers = JSON.parse(localStorage.getItem("nit_accounts_v2") || "{}");
+        if (isSignUpMode) {
+            if (localUsers[user]) {
+                showToast("គណនីនេះមានរួចហើយ!", "err");
+                return;
+            }
+            localUsers[user] = pass;
+            localStorage.setItem("nit_accounts_v2", JSON.stringify(localUsers));
+            showToast("បង្កើតគណនីថ្មីជោគជ័យ!", "ok");
+        }
+        loginAsAccount(user);
+    };
+
+    window.socialLogin = async function(providerName) {
+        let provider = null;
+        if (providerName === "Google" && auth) {
+            provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: "select_account" });
+        } else if (providerName === "Apple ID" && auth) {
+            provider = new OAuthProvider("apple.com");
+        } else if (providerName === "Discord" && auth) {
+            provider = new OAuthProvider("oidc.discord");
+        }
+
+        if (provider) {
+            try {
+                const res = await signInWithPopup(auth, provider);
+                const accName = res?.user?.email || res?.user?.displayName;
+                if (accName) {
+                    showToast("ភ្ជាប់ " + providerName + " ជោគជ័យ!", "ok");
+                    await loginAsAccount(accName);
+                    return;
+                }
+            } catch (err) {
+                console.warn("Popup notice:", err?.code || err?.message);
+            }
+        }
+
+        const inputAcc = prompt(
+            `ភ្ជាប់គណនី ${providerName} (បញ្ចូល Gmail ឬឈ្មោះអាខោន):`,
+            providerName === "Google" ? "nit999k@gmail.com" : providerName.toLowerCase() + "_user"
+        );
+        if (inputAcc && inputAcc.trim()) {
+            showToast("ចូលប្រើគណនី " + inputAcc.trim(), "ok");
+            await loginAsAccount(inputAcc.trim());
+        }
+    };
+
+    async function loginAsAccount(identifier) {
+        const uid = makeUserId(identifier);
+        currentAccount = { uid, email: identifier };
+
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("dashboard-screen").classList.remove("hidden");
+
+        document.getElementById("side-email").innerText = identifier;
+        document.getElementById("header-gmail").innerText = identifier;
+        document.getElementById("header-role").innerText = "Free / Full Access";
+        document.getElementById("user-avatar-letter").innerText = (identifier[0] || "U").toUpperCase();
+        document.getElementById("cred-owner-id").innerText = uid;
+        document.getElementById("access-status-text").innerText = "Free / Unlimited";
+
+        refreshApiHub();
+        renderUsersTable();
+        renderTokensTable();
+        renderWebhooksTable();
+
+        if (db) {
+            try {
+                await setDoc(doc(db, "users", uid), {
+                    email: identifier,
+                    ownerId: uid,
+                    paidActive: true,
+                    updatedAt: Date.now()
+                }, { merge: true });
+                listenUserData();
+            } catch (dbErr) {
+                console.warn("Firestore notice:", dbErr?.message);
+            }
+        }
+    }
+
+    window.logout = function() {
+        currentAccount = null;
+        showToast("បានចាកចេញពីគណនី", "warn");
+        document.getElementById("dashboard-screen").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
+    };
+
+    window.switchSection = function(sec, el) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        if (el) el.classList.add("active");
+
+        ["sec-apps", "sec-licenses", "sec-users", "sec-tokens", "sec-subscriptions", "sec-webhooks", "sec-settings", "sec-api-hub"].forEach(id => {
+            document.getElementById(id)?.classList.add("hidden");
+        });
+
+        const titles = {
+            apps: "Manage Applications",
+            licenses: "Licenses Management",
+            users: "Users Management",
+            tokens: "Access Tokens",
+            subscriptions: "Subscriptions",
+            webhooks: "Webhooks",
+            settings: "Application Settings",
+            "api-hub": "NIT INJECT DLL API"
+        };
+        document.getElementById("page-title").innerText = titles[sec] || "NIT INJECT DLL";
+        document.getElementById("sec-" + sec)?.classList.remove("hidden");
+        if (sec === "api-hub") refreshApiHub();
+    };
+
+    window.createAppDirect = async function() {
+        if (!currentAccount) {
+            showToast("សូមចូលគណនីជាមុនសិន!", "warn");
+            return;
+        }
+        const appName = document.getElementById("app-name-input").value.trim();
+        const appVer = document.getElementById("app-ver-input").value.trim() || "1.0";
+        if (!appName) {
+            showToast("សូមបញ្ចូល APPLICATION NAME!", "warn");
+            return;
+        }
+        const appId = "app_" + Date.now();
+        const secret = "NIT_SEC_" + Math.random().toString(36).substring(2, 14).toUpperCase();
+        const newAppObj = {
+            id: appId,
+            ownerId: currentAccount.uid,
+            ownerEmail: currentAccount.email,
+            name: appName,
+            version: appVer,
+            secret: secret,
+            paused: false,
+            approved: true,
+            createdAt: Date.now()
+        };
+
+        if (db) {
+            try {
+                await setDoc(doc(db, "apps", appId), newAppObj);
+            } catch (e) {
+                console.warn("Firestore save fallback:", e?.message);
+            }
+        }
+
+        if (!myApps.some(a => a.id === appId)) {
+            myApps.push(newAppObj);
+            selectAppCard(newAppObj);
+            renderAppsList();
+        }
+        document.getElementById("app-name-input").value = "";
+        showToast("បានបង្កើត Application '" + appName + "' ជោគជ័យ!", "ok");
+    };
+
+    window.selectAppCard = function(appObj) {
+        selectedApp = appObj;
+        document.getElementById("top-app-name").innerText = appObj.name;
+        document.getElementById("cred-app-name").innerText = appObj.name;
+        document.getElementById("cred-owner-id").innerText = appObj.ownerId || currentAccount?.uid || "-";
+        document.getElementById("cred-app-secret").innerText = appObj.secret;
+        document.getElementById("cred-app-ver").innerText = appObj.version;
+        document.getElementById("lic-selected-app").innerText = appObj.name;
+        refreshApiHub();
+        renderAppsList();
+        showToast("បានជ្រើសរើស App: " + appObj.name, "ok");
+    };
+
+    window.refreshSelectedAppSecret = async function() {
+        if (!selectedApp) return;
+        const newSecret = "NIT_SEC_" + Math.random().toString(36).substring(2, 14).toUpperCase();
+        if (db) {
+            try { await updateDoc(doc(db, "apps", selectedApp.id), { secret: newSecret }); } catch (_) {}
+        }
+        selectedApp.secret = newSecret;
+        document.getElementById("cred-app-secret").innerText = newSecret;
+        refreshApiHub();
+        showToast("បានប្តូរ Application Secret ថ្មីរួចរាល់!", "ok");
+    };
+
+    window.renameApp = async function(appId, oldName) {
+        const nextName = prompt("New Application Name:", oldName);
+        if (nextName && nextName.trim()) {
+            if (db) {
+                try { await updateDoc(doc(db, "apps", appId), { name: nextName.trim() }); } catch (_) {}
+            }
+            myApps = myApps.map(a => a.id === appId ? { ...a, name: nextName.trim() } : a);
+            renderAppsList();
+            showToast("បានប្តូរឈ្មោះ App រួចរាល់!", "ok");
+        }
+    };
+
+    window.togglePauseApp = async function(appId, curPaused) {
+        if (db) {
+            try { await updateDoc(doc(db, "apps", appId), { paused: !curPaused }); } catch (_) {}
+        }
+        myApps = myApps.map(a => a.id === appId ? { ...a, paused: !curPaused } : a);
+        renderAppsList();
+        showToast(!curPaused ? "បានផ្អាក App (Paused)" : "បានដំណើរការ App ឡើងវិញ", "warn");
+    };
+
+    window.deleteAppDoc = async function(appId, appName) {
+        if (confirm("Delete Application " + appName + "?")) {
+            if (db) {
+                try { await deleteDoc(doc(db, "apps", appId)); } catch (_) {}
+            }
+            myApps = myApps.filter(a => a.id !== appId);
+            if (selectedApp && selectedApp.id === appId) selectedApp = null;
+            renderAppsList();
+            showToast("បានលុប App " + appName, "err");
+        }
+    };
+
+    function renderAppsList() {
+        const box = document.getElementById("my-apps-list");
+        const activeCount = myApps.filter(a => !a.paused).length;
+        const pausedCount = myApps.filter(a => !!a.paused).length;
+        document.getElementById("stat-apps").innerText = myApps.length;
+        document.getElementById("stat-active-apps").innerText = activeCount;
+        document.getElementById("stat-paused-apps").innerText = pausedCount;
+
+        if (myApps.length === 0) {
+            box.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">មិនទាន់មាន Application ទេ។ បង្កើត App ថ្មីបានដោយឥតគិតថ្លៃ។</p>`;
+            return;
+        }
+
+        box.innerHTML = myApps.map(a => {
+            const isSel = selectedApp && selectedApp.id === a.id;
+            const isPaused = !!a.paused;
+            return `
+                <div class="app-box-card ${isSel ? 'selected' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <strong style="font-size:15px;">${a.name}</strong>
+                        <span class="badge ${isPaused ? 'b-pending' : 'b-active'}">${isPaused ? 'PAUSED' : 'ACTIVE'}</span>
+                    </div>
+                    <div style="display:flex;gap:28px;margin-top:10px;font-size:12.5px;color:var(--text-muted);">
+                        <div>App Version: <strong style="color:#fff;">${a.version || "1.0"}</strong></div>
+                        <div>Application Standing: <strong style="color:var(--accent-green);">Good</strong></div>
+                    </div>
+                    <div class="app-actions-row">
+                        <button class="fire-btn btn-green btn-sm" onclick='selectAppCard(${JSON.stringify(a)})'>Selected</button>
+                        <button class="fire-btn btn-blue btn-sm" onclick="renameApp('${a.id}', '${a.name.replace(/'/g, "\\'")}')">Rename</button>
+                        <button class="fire-btn btn-orange btn-sm" onclick="togglePauseApp('${a.id}', ${isPaused})">${isPaused ? 'Unpause' : 'Pause'}</button>
+                        <button class="fire-btn btn-red btn-sm" onclick="deleteAppDoc('${a.id}', '${a.name.replace(/'/g, "\\'")}')">Delete</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    window.createLicenseKey = async function() {
+        if (!currentAccount) return;
+        if (!selectedApp) {
+            showToast("សូមជ្រើសរើស Application ជាមុនសិន!", "warn");
+            return;
+        }
+        let code = document.getElementById("new-key-code").value.trim().toUpperCase();
+        if (!code) {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            const r = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+            code = `NIT-${r(4)}-${r(4)}`;
+        }
+        const note = document.getElementById("new-key-note").value.trim() || "-";
+        const days = parseInt(document.getElementById("new-key-days").value, 10);
+        const now = Date.now();
+        const expiresAt = days > 0 ? now + days * 24 * 60 * 60 * 1000 : 0;
+
+        const keyObj = {
+            ownerId: currentAccount.uid,
+            ownerEmail: currentAccount.email,
+            appId: selectedApp.id,
+            appName: selectedApp.name,
+            appSecret: selectedApp.secret,
+            appVersion: selectedApp.version,
+            active: true,
+            note,
+            hwid: "",
+            createdAt: now,
+            expiresAt
+        };
+
+        if (db) {
+            try { await setDoc(doc(db, "keys", code), keyObj); } catch (_) {}
+        }
+        if (!myKeys.some(k => k.id === code)) {
+            myKeys.push({ id: code, data: keyObj });
+            renderMyKeys();
+        }
+        document.getElementById("new-key-code").value = "";
+        document.getElementById("new-key-note").value = "";
+        showToast("បានបង្កើត Key: " + code, "ok");
+    };
+
+    window.toggleKeyActive = async function(keyId, cur) {
+        if (db) {
+            try { await updateDoc(doc(db, "keys", keyId), { active: !cur }); } catch (_) {}
+        }
+        myKeys = myKeys.map(k => k.id === keyId ? { ...k, data: { ...k.data, active: !cur } } : k);
+        renderMyKeys();
+        showToast(!cur ? "បានបើក Key " + keyId : "បានបិទ Key " + keyId, "ok");
+    };
+
+    window.resetKeyHwid = async function(keyId) {
+        if (db) {
+            try { await updateDoc(doc(db, "keys", keyId), { hwid: "" }); } catch (_) {}
+        }
+        myKeys = myKeys.map(k => k.id === keyId ? { ...k, data: { ...k.data, hwid: "" } } : k);
+        renderMyKeys();
+        showToast("បាន Reset HWID សម្រាប់ " + keyId, "ok");
+    };
+
+    window.deleteKeyDoc = async function(keyId) {
+        if (confirm("Delete Key " + keyId + "?")) {
+            if (db) {
+                try { await deleteDoc(doc(db, "keys", keyId)); } catch (_) {}
+            }
+            myKeys = myKeys.filter(k => k.id !== keyId);
+            renderMyKeys();
+            showToast("បានលុប Key " + keyId, "err");
+        }
+    };
+
+    function renderMyKeys() {
+        const tbody = document.getElementById("my-keys-tbody");
+        document.getElementById("stat-keys").innerText = myKeys.length;
+        if (myKeys.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No keys found for this account</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = myKeys.map(k => {
+            const d = k.data;
+            const expText = !d.expiresAt ? "Lifetime" : new Date(d.expiresAt).toLocaleString();
+            return `
+                <tr>
+                    <td><span class="key-pill" onclick="navigator.clipboard?.writeText('${k.id}');showToast('Copied Key: ${k.id}','ok')">${k.id}</span></td>
+                    <td>${d.appName || "-"}</td>
+                    <td>${d.note || "-"}</td>
+                    <td><span class="badge ${d.active !== false ? 'b-active' : 'b-off'}">${d.active !== false ? 'Active' : 'Disabled'}</span></td>
+                    <td>${expText}</td>
+                    <td>${d.hwid ? d.hwid.substring(0, 14) + "..." : "Unbound"}</td>
+                    <td>
+                        <button class="fire-btn btn-orange btn-sm" onclick="resetKeyHwid('${k.id}')">Reset HWID</button>
+                        <button class="fire-btn ${d.active !== false ? 'btn-red' : 'btn-green'} btn-sm" onclick="toggleKeyActive('${k.id}', ${d.active !== false})">${d.active !== false ? 'Disable' : 'Enable'}</button>
+                        <button class="fire-btn btn-red btn-sm" onclick="deleteKeyDoc('${k.id}')">Del</button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function storeKey(name) {
+        return "nit_" + name + "_" + (currentAccount?.uid || "guest");
+    }
+
+    window.addAppUser = function() {
+        const u = document.getElementById("new-user-name").value.trim();
+        const hwid = document.getElementById("new-user-hwid").value.trim() || "Unbound";
+        const sub = document.getElementById("new-user-sub").value;
+        if (!u) return showToast("សូមបញ្ចូល Username!", "warn");
+        appUsers.push({ id: "u_" + Date.now(), username: u, hwid, sub, active: true });
+        localStorage.setItem(storeKey("users"), JSON.stringify(appUsers));
+        document.getElementById("new-user-name").value = "";
+        document.getElementById("new-user-hwid").value = "";
+        renderUsersTable();
+        showToast("បានបន្ថែម User: " + u, "ok");
+    };
+
+    window.delAppUser = function(id) {
+        appUsers = appUsers.filter(x => x.id !== id);
+        localStorage.setItem(storeKey("users"), JSON.stringify(appUsers));
+        renderUsersTable();
+        showToast("បានលុប User រួចរាល់", "warn");
+    };
+
+    function renderUsersTable() {
+        appUsers = JSON.parse(localStorage.getItem(storeKey("users")) || "[]");
+        document.getElementById("stat-users").innerText = appUsers.length;
+        const tb = document.getElementById("users-tbody");
+        if (!appUsers.length) {
+            tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No users yet</td></tr>`;
+            return;
+        }
+        tb.innerHTML = appUsers.map(u => `
+            <tr>
+                <td><strong>${u.username}</strong></td>
+                <td>${u.sub}</td>
+                <td>${u.hwid}</td>
+                <td><span class="badge b-active">Active</span></td>
+                <td><button class="fire-btn btn-red btn-sm" onclick="delAppUser('${u.id}')">Delete</button></td>
+            </tr>
+        `).join("");
+    }
+
+    window.createAccessToken = function() {
+        const label = document.getElementById("token-label").value.trim() || "API Token";
+        const days = parseInt(document.getElementById("token-days").value, 10);
+        const tok = "NIT_TOK_" + Math.random().toString(36).substring(2, 16).toUpperCase();
+        appTokens.push({ token: tok, label, exp: Date.now() + days * 86400000 });
+        localStorage.setItem(storeKey("tokens"), JSON.stringify(appTokens));
+        document.getElementById("token-label").value = "";
+        renderTokensTable();
+        showToast("បានបង្កើត Token ថ្មី!", "ok");
+    };
+
+    window.delToken = function(tok) {
+        appTokens = appTokens.filter(t => t.token !== tok);
+        localStorage.setItem(storeKey("tokens"), JSON.stringify(appTokens));
+        renderTokensTable();
+        showToast("បានលុប Token", "warn");
+    };
+
+    function renderTokensTable() {
+        appTokens = JSON.parse(localStorage.getItem(storeKey("tokens")) || "[]");
+        const tb = document.getElementById("tokens-tbody");
+        if (!appTokens.length) {
+            tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No tokens created</td></tr>`;
+            return;
+        }
+        tb.innerHTML = appTokens.map(t => `
+            <tr>
+                <td><span class="key-pill" onclick="navigator.clipboard?.writeText('${t.token}');showToast('Copied Token!','ok')">${t.token}</span></td>
+                <td>${t.label}</td>
+                <td>${new Date(t.exp).toLocaleDateString()}</td>
+                <td><button class="fire-btn btn-red btn-sm" onclick="delToken('${t.token}')">Revoke</button></td>
+            </tr>
+        `).join("");
+    }
+
+    window.saveWebhook = function() {
+        const name = document.getElementById("webhook-name").value.trim();
+        const url = document.getElementById("webhook-url").value.trim();
+        if (!name || !url) return showToast("សូមបំពេញ Webhook Name និង URL!", "warn");
+        appWebhooks.push({ id: "wh_" + Date.now(), name, url });
+        localStorage.setItem(storeKey("webhooks"), JSON.stringify(appWebhooks));
+        document.getElementById("webhook-name").value = "";
+        document.getElementById("webhook-url").value = "";
+        renderWebhooksTable();
+        showToast("បានរក្សាទុក Webhook រួចរាល់!", "ok");
+    };
+
+    window.delWebhook = function(id) {
+        appWebhooks = appWebhooks.filter(w => w.id !== id);
+        localStorage.setItem(storeKey("webhooks"), JSON.stringify(appWebhooks));
+        renderWebhooksTable();
+        showToast("បានលុប Webhook", "warn");
+    };
+
+    function renderWebhooksTable() {
+        appWebhooks = JSON.parse(localStorage.getItem(storeKey("webhooks")) || "[]");
+        const tb = document.getElementById("webhooks-tbody");
+        if (!appWebhooks.length) {
+            tb.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No webhooks saved</td></tr>`;
+            return;
+        }
+        tb.innerHTML = appWebhooks.map(w => `
+            <tr>
+                <td><strong>${w.name}</strong></td>
+                <td style="font-family:monospace;font-size:12px;">${w.url}</td>
+                <td><button class="fire-btn btn-red btn-sm" onclick="delWebhook('${w.id}')">Delete</button></td>
+            </tr>
+        `).join("");
+    }
+
+    window.saveAppSettings = function() {
+        const cfg = {
+            hwidLock: document.getElementById("set-hwid-lock").checked,
+            versionCheck: document.getElementById("set-version-check").checked,
+            antiDebug: document.getElementById("set-anti-debug").checked
+        };
+        localStorage.setItem(storeKey("settings"), JSON.stringify(cfg));
+        showToast("បានរក្សាទុក Settings ជោគជ័យ!", "ok");
+    };
+
+    function listenUserData() {
+        if (!db || !currentAccount) return;
+
+        onSnapshot(collection(db, "apps"), (snap) => {
+            myApps = [];
+            snap.forEach(d => {
+                const data = d.data();
+                const belongsToMe = data.ownerId === currentAccount.uid ||
+                    (data.ownerEmail && data.ownerEmail.toLowerCase() === currentAccount.email.toLowerCase()) ||
+                    (!data.ownerId);
+                if (belongsToMe) {
+                    myApps.push({ id: d.id, ...data });
+                }
+            });
+            if (!selectedApp && myApps.length > 0) selectAppCard(myApps[0]);
+            else {
+                refreshApiHub();
+                renderAppsList();
+            }
+        });
+
+        onSnapshot(collection(db, "keys"), (snap) => {
+            myKeys = [];
+            snap.forEach(d => {
+                const data = d.data();
+                const belongsToMe = data.ownerId === currentAccount.uid ||
+                    (data.ownerEmail && data.ownerEmail.toLowerCase() === currentAccount.email.toLowerCase()) ||
+                    (!data.ownerId && !data.ownerEmail);
+                if (belongsToMe) {
+                    myKeys.push({ id: d.id, data });
+                }
+            });
+            renderMyKeys();
+        });
+    }
+</script>
+</body>
+</html>
